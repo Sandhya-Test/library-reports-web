@@ -2,28 +2,41 @@
 
 React + TypeScript + Vite front end for the librarian reports (overdue loans, most borrowed).
 
-## Run
+## Setup
+
+Prerequisites: Node.js 20 or newer and npm.
 
 ```
 npm install
-npm run dev        # http://localhost:5174
+cp .env.example .env
 ```
 
-The API base URL comes from `VITE_API_BASE_URL` (default `http://localhost:8000`, the library API). Copy `.env.example` to `.env` to change it.
+Environment variables:
 
-## Scripts
+| Variable | Example | Purpose |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:8000` | Base URL of the Library API (this is the default if unset) |
 
-- `npm run dev` - start the dev server on port 5174
-- `npm run build` - typecheck and build
-- `npm test` - run unit tests (Vitest, jsdom)
-- `npm run lint` - ESLint (`eslint .`)
-- `npm run typecheck` - `tsc --noEmit`
+## Run
 
-## Routes
+```
+npm run dev
+```
 
-- `/` redirects to `/overdue`
-- `/overdue` - overdue loans
-- `/most-borrowed` - most borrowed titles
+Open http://localhost:5174 (the port is fixed; the server fails if it is taken). `/` redirects to `/overdue`; the other route is `/most-borrowed`.
+
+## Test
+
+```
+npm test
+npm run lint
+npm run typecheck
+```
+
+- `npm test` runs Vitest with Testing Library (jsdom)
+- `npm run lint` runs ESLint (`eslint .`)
+- `npm run typecheck` runs `tsc --noEmit`
+- `npm run build` typechecks and builds for production
 
 ## Styling
 
