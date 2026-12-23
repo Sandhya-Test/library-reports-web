@@ -5,15 +5,33 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import AppShell from "../components/AppShell";
-import { EmptyState, ErrorState, LoadingState } from "../components/StateViews";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  SessionExpiredState,
+} from "../components/StateViews";
 import { buildUrl } from "../api/client";
+import { getInitialTheme } from "../theme/theme";
 
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(root, p), "utf8");
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  document.documentElement.removeAttribute("data-theme");
 });
+
+function renderShell(props: Parameters<typeof AppShell>[0] extends infer P ? Partial<P> : never = {}) {
+  return render(
+    <MemoryRouter initialEntries={["/overdue"]}>
+      <AppShell {...props}>
+        <p>content</p>
+      </AppShell>
+    </MemoryRouter>,
+  );
+}
 
 describe("US-4 acceptance criteria", () => {
   it("US4-AC1: dev server uses port 5174 with strictPort true", () => {
@@ -40,13 +58,7 @@ describe("US-4 acceptance criteria", () => {
   });
 
   it("US4-AC4: shell shows Overdue loans and Most borrowed links", () => {
-    render(
-      <MemoryRouter initialEntries={["/overdue"]}>
-        <AppShell>
-          <p>content</p>
-        </AppShell>
-      </MemoryRouter>,
-    );
+    renderShell();
     expect(screen.getByRole("link", { name: /overdue loans/i })).toHaveAttribute("href", "/overdue");
     expect(screen.getByRole("link", { name: /most borrowed/i })).toHaveAttribute(
       "href",
@@ -54,18 +66,26 @@ describe("US-4 acceptance criteria", () => {
     );
   });
 
-  it("US4-AC5: loading state shows placeholders instead of blank content", () => {
-    render(<LoadingState />);
-    const status = screen.getByRole("status");
-    expect(status.children.length).toBeGreaterThan(1);
-    expect(status).toHaveTextContent(/loading/i);
+  it("US4-AC5: loading state shows skeleton placeholders instead of blank content", () => {
+    render(<LoadingState rows={3} />);
+    expect(screen.getAllByTestId("skeleton")).toHaveLength(3);
   });
 
-  it("US4-AC6: empty state shows icon, title and explanation", () => {
-    render(<EmptyState title="No overdue loans" message="Everything is back on the shelf." />);
-    expect(screen.getByTestId("empty-ribbon")).toBeInTheDocument();
+  it("US4-AC6: empty state shows icon, title, explanation and action; click calls onClick", async () => {
+    const onClick = vi.fn();
+    render(
+      <EmptyState
+        title="No overdue loans"
+        message="Everything is back on the shelf."
+        action={{ label: "Refresh report", onClick }}
+      />,
+    );
+    expect(screen.getByTestId("empty-icon")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "No overdue loans" })).toBeInTheDocument();
     expect(screen.getByText("Everything is back on the shelf.")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Refresh report" });
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("US4-AC7: error state calls the retry callback once on click", async () => {
@@ -91,5 +111,39 @@ describe("US-4 acceptance criteria", () => {
     expect(readme).toMatch(/npm run dev/);
     expect(readme).toMatch(/## Test/);
     expect(readme).toMatch(/npm test/);
+  });
+});
+
+describe("US-4 requirements beyond the numbered criteria", () => {
+  it("session-expired state shows an explanation and a Sign in again action", async () => {
+    const onSignIn = vi.fn();
+    render(<SessionExpiredState onSignIn={onSignIn} />);
+    expect(screen.getByRole("heading", { name: /session has expired/i })).toBeInTheDocument();
+    expect(screen.getByText(/signed out/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Sign in again" }));
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  it("shell shows the signed-in user, role and a sign-out control when supplied", async () => {
+    const onSignOut = vi.fn();
+    renderShell({ user: "Ada Lovelace", role: "librarian", onSignOut });
+    expect(screen.getByTestId("shell-user")).toHaveTextContent("Ada Lovelace · librarian");
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("shell leaves the user and sign-out slots empty by default", () => {
+    renderShell();
+    expect(screen.queryByTestId("shell-user")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Librarian view")).not.toBeInTheDocument();
+  });
+
+  it("theme starts from prefers-color-scheme", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("dark") }));
+    expect(getInitialTheme()).toBe("dark");
+    renderShell();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(screen.getByRole("button", { name: /switch to light/i })).toBeInTheDocument();
   });
 });

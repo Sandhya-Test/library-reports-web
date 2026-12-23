@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { applyTheme, nextTheme, type ThemeName } from "../theme/theme";
+import { applyTheme, getInitialTheme, nextTheme, type ThemeName } from "../theme/theme";
 import styles from "./AppShell.module.css";
 
 export const NAV_ITEMS = [
@@ -18,13 +18,25 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
   );
 }
 
-export default function AppShell({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeName>("light");
+export interface AppShellProps {
+  children: ReactNode;
+  /** Signed-in user's name; the slot is empty until sign-in exists (US-5). */
+  user?: string;
+  /** Signed-in user's role, shown next to the name. */
+  role?: string;
+  /** Sign-out handler; the control is only rendered when supplied (US-5). */
+  onSignOut?: () => void;
+}
+
+export default function AppShell({ children, user, role, onSignOut }: AppShellProps) {
+  const [theme, setTheme] = useState<ThemeName>(getInitialTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   function toggleTheme() {
-    const next = nextTheme(theme);
-    applyTheme(next);
-    setTheme(next);
+    setTheme(nextTheme(theme));
   }
 
   return (
@@ -50,7 +62,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
           ))}
         </ul>
         <div className={styles.footer}>
-          <span>Librarian view</span>
+          {user ? (
+            <span data-testid="shell-user">
+              {user}
+              {role ? ` · ${role}` : ""}
+            </span>
+          ) : null}
+          {onSignOut ? (
+            <button type="button" className={styles.themeButton} onClick={onSignOut}>
+              Sign out
+            </button>
+          ) : null}
           <button type="button" className={styles.themeButton} onClick={toggleTheme}>
             {theme === "light" ? "Switch to dark" : "Switch to light"}
           </button>
