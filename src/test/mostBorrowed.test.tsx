@@ -60,7 +60,10 @@ describe("Most borrowed page", () => {
   });
 
   it("US7-AC4: choosing 5 or 20 requests that limit", async () => {
-    const spy = vi.spyOn(globalThis, "fetch").mockResolvedValue(ok(items([3, 2])));
+    // A Response body can only be read once, so build a fresh one per call.
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(() => Promise.resolve(ok(items([3, 2]))));
     renderPage();
     await screen.findByText("Title 1");
     fireEvent.click(screen.getByRole("button", { name: "5" }));
