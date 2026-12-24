@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,21 +7,26 @@ import { AuthProvider } from "../auth/AuthContext";
 import SignInPage from "./SignInPage";
 
 function Path() {
-  return <span data-testid="path">{useLocation().pathname}</span>;
+  const location = useLocation();
+  return createElement("span", { "data-testid": "path" }, location.pathname);
 }
 
 function renderPage() {
-  return render(
-    <MemoryRouter initialEntries={["/signin"]}>
-      <AuthProvider>
-        <Routes>
-          <Route path="/signin" element={<SignInPage />} />
-          <Route path="/overdue" element={<h1>Overdue loans</h1>} />
-        </Routes>
-        <Path />
-      </AuthProvider>
-    </MemoryRouter>,
+  const routes = createElement(
+    Routes,
+    null,
+    createElement(Route, { path: "/signin", element: createElement(SignInPage) }),
+    createElement(Route, {
+      path: "/overdue",
+      element: createElement("h1", null, "Overdue loans"),
+    }),
   );
+  const tree = createElement(
+    MemoryRouter,
+    { initialEntries: ["/signin"] },
+    createElement(AuthProvider, null, routes, createElement(Path)),
+  );
+  return render(tree);
 }
 
 function login(role: string, status = 200) {
