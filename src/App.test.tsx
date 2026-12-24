@@ -28,13 +28,20 @@ beforeEach(() => {
       user: { id: 1, username: "lib", full_name: "Lena Librarian", role: "librarian" },
     }),
   );
-  // Reports come back empty so pages settle on their empty state.
-  vi.spyOn(globalThis, "fetch").mockImplementation(() =>
-    Promise.resolve(new Response("[]", { status: 200 })),
-  );
+  // Each report answers with its own empty shape, so pages settle on their empty state.
+  vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+    const url = String(input instanceof Request ? input.url : input);
+    const body = url.includes("/overdue-loans")
+      ? { items: [], total: 0, limit: 20, offset: 0 }
+      : [];
+    return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+  });
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.documentElement.removeAttribute("data-theme");
+});
 
 describe("routing", () => {
   it("redirects / to /overdue", () => {
