@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import App from "./App";
+import { AuthProvider } from "./auth/AuthContext";
 
 function Path() {
   return <span data-testid="path">{useLocation().pathname}</span>;
@@ -11,11 +12,23 @@ function Path() {
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
-      <Path />
+      <AuthProvider>
+        <App />
+        <Path />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
+
+beforeEach(() => {
+  sessionStorage.setItem(
+    "lr.session",
+    JSON.stringify({
+      token: "tok",
+      user: { id: 1, username: "lib", full_name: "Lena Librarian", role: "librarian" },
+    }),
+  );
+});
 
 describe("routing", () => {
   it("redirects / to /overdue", () => {
@@ -37,6 +50,11 @@ describe("routing", () => {
 });
 
 describe("shell", () => {
+  it("shows the signed-in user and role", () => {
+    renderAt("/overdue");
+    expect(screen.getByTestId("shell-user")).toHaveTextContent("Lena Librarian · librarian");
+  });
+
   it("renders the bookmark ribbon on the page header and empty state", () => {
     renderAt("/overdue");
     expect(screen.getByTestId("bookmark-ribbon")).toBeInTheDocument();
