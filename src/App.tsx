@@ -1,25 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import AppShell, { PageHeader } from "./components/AppShell";
-import { EmptyState } from "./components/StateViews";
+import AppShell from "./components/AppShell";
 import { useAuth } from "./auth/AuthContext";
 import RequireAuth from "./auth/RequireAuth";
+import MostBorrowedPage from "./pages/MostBorrowedPage";
 import OverdueLoansPage from "./pages/OverdueLoansPage";
 import SignInPage from "./pages/SignInPage";
-
-function MostBorrowedPage() {
-  return (
-    <>
-      <PageHeader
-        title="Most borrowed"
-        subtitle="The titles your members borrow most often."
-      />
-      <EmptyState
-        title="No borrowing data yet"
-        message="Once books are borrowed, the most popular titles will be ranked here."
-      />
-    </>
-  );
-}
 
 function ProtectedShell() {
   const { user, signOut } = useAuth();
