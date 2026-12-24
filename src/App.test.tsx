@@ -56,7 +56,7 @@ describe("shell", () => {
   });
 
   it("renders the bookmark ribbon on the page header and empty state", () => {
-    renderAt("/overdue");
+    renderAt("/most-borrowed");
     expect(screen.getByTestId("bookmark-ribbon")).toBeInTheDocument();
     expect(screen.getByTestId("empty-ribbon")).toBeInTheDocument();
   });
