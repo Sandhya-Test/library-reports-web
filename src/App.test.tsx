@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -28,6 +28,19 @@ beforeEach(() => {
       user: { id: 1, username: "lib", full_name: "Lena Librarian", role: "librarian" },
     }),
   );
+  // Each report answers with its own empty shape, so pages settle on their empty state.
+  vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+    const url = String(input instanceof Request ? input.url : input);
+    const body = url.includes("/overdue-loans")
+      ? { items: [], total: 0, limit: 20, offset: 0 }
+      : [];
+    return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.documentElement.removeAttribute("data-theme");
 });
 
 describe("routing", () => {
@@ -55,10 +68,10 @@ describe("shell", () => {
     expect(screen.getByTestId("shell-user")).toHaveTextContent("Lena Librarian · librarian");
   });
 
-  it("renders the bookmark ribbon on the page header and empty state", () => {
+  it("renders the bookmark ribbon on the page header and empty state", async () => {
     renderAt("/most-borrowed");
     expect(screen.getByTestId("bookmark-ribbon")).toBeInTheDocument();
-    expect(screen.getByTestId("empty-ribbon")).toBeInTheDocument();
+    expect(await screen.findByTestId("empty-ribbon")).toBeInTheDocument();
   });
 
   it("toggles the theme", async () => {
