@@ -5,6 +5,8 @@ import styles from "./SignInPage.module.css";
 
 type Problem = "invalid" | "denied" | "error" | null;
 
+const NETWORK_MESSAGE = "We could not reach the Library API. Check your connection and try again.";
+
 export default function SignInPage() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
@@ -49,7 +51,7 @@ export default function SignInPage() {
         ) : null}
         {problem === "error" ? (
           <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
-            We couldn't reach the Library API. Check your connection and try again.
+            {NETWORK_MESSAGE}
           </div>
         ) : null}
         {problem === "denied" ? (
@@ -95,7 +97,7 @@ export default function SignInPage() {
             {errors.password ? <span className={styles.fieldError}>{errors.password}</span> : null}
           </div>
           <button type="submit" className={styles.submit} disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? "Signing in..." : "Sign in"}
           </button>
         </form>
       </div>
