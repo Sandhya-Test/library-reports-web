@@ -3,22 +3,8 @@ import AppShell, { PageHeader } from "./components/AppShell";
 import { EmptyState } from "./components/StateViews";
 import { useAuth } from "./auth/AuthContext";
 import RequireAuth from "./auth/RequireAuth";
+import OverdueLoansPage from "./pages/OverdueLoansPage";
 import SignInPage from "./pages/SignInPage";
-
-function OverduePage() {
-  return (
-    <>
-      <PageHeader
-        title="Overdue loans"
-        subtitle="Items past their due date, so you can follow up with members."
-      />
-      <EmptyState
-        title="Nothing overdue yet"
-        message="When loans pass their due date they will appear here."
-      />
-    </>
-  );
-}
 
 function MostBorrowedPage() {
   return (
@@ -41,7 +27,7 @@ function ProtectedShell() {
     <RequireAuth>
       <AppShell user={user?.full_name} role={user?.role} onSignOut={signOut}>
         <Routes>
-          <Route path="/overdue" element={<OverduePage />} />
+          <Route path="/overdue" element={<OverdueLoansPage />} />
           <Route path="/most-borrowed" element={<MostBorrowedPage />} />
           <Route path="*" element={<Navigate to="/overdue" replace />} />
         </Routes>

@@ -1,0 +1,14 @@
+.member {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.username {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
