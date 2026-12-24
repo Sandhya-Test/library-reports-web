@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import App from "./App";
+
+function Path() {
+  return <span data-testid="path">{useLocation().pathname}</span>;
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+      <Path />
+    </MemoryRouter>,
+  );
+}
+
+describe("routing", () => {
+  it("redirects / to /overdue", () => {
+    renderAt("/");
+    expect(screen.getByTestId("path")).toHaveTextContent("/overdue");
+    expect(screen.getByRole("heading", { name: "Overdue loans", level: 1 })).toBeInTheDocument();
+  });
+
+  it("shows the most borrowed page", () => {
+    renderAt("/most-borrowed");
+    expect(screen.getByRole("heading", { name: "Most borrowed", level: 1 })).toBeInTheDocument();
+  });
+
+  it("navigates with the shell links", async () => {
+    renderAt("/overdue");
+    await userEvent.click(screen.getByRole("link", { name: /most borrowed/i }));
+    expect(screen.getByTestId("path")).toHaveTextContent("/most-borrowed");
+  });
+});
+
+describe("shell", () => {
+  it("renders the bookmark ribbon on the page header and empty state", () => {
+    renderAt("/overdue");
+    expect(screen.getByTestId("bookmark-ribbon")).toBeInTheDocument();
+    expect(screen.getByTestId("empty-ribbon")).toBeInTheDocument();
+  });
+
+  it("toggles the theme", async () => {
+    renderAt("/overdue");
+    await userEvent.click(screen.getByRole("button", { name: /switch to dark/i }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    await userEvent.click(screen.getByRole("button", { name: /switch to light/i }));
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+});
