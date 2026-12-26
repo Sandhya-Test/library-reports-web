@@ -34,3 +34,21 @@ export interface MostBorrowedItem {
   author: string;
   borrow_count: number;
 }
+
+/** One row of GET /api/reports/overdue-loans (app/schemas.py: OverdueLoan). */
+export interface OverdueLoan {
+  loan_id: number;
+  member_full_name: string;
+  member_username: string;
+  book_title: string;
+  due_at: string;
+  days_overdue: number;
+}
+
+/** Response of GET /api/reports/overdue-loans (app/schemas.py: OverdueLoansPage). */
+export interface OverdueLoansPage {
+  items: OverdueLoan[];
+  total: number;
+  limit: number;
+  offset: number;
+}
