@@ -64,17 +64,14 @@ describe("Most borrowed page", () => {
     const spy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(() => Promise.resolve(ok(items([3, 2]))));
+    const lastUrl = () => String(spy.mock.calls[spy.mock.calls.length - 1]?.[0]);
     renderPage();
     await screen.findByText("Title 1");
     fireEvent.click(screen.getByRole("button", { name: "5" }));
-    await waitFor(() =>
-      expect(String(spy.mock.calls.at(-1)?.[0])).toContain("most-borrowed?limit=5"),
-    );
+    await waitFor(() => expect(lastUrl()).toContain("most-borrowed?limit=5"));
     await screen.findByText("Title 1");
     fireEvent.click(screen.getByRole("button", { name: "20" }));
-    await waitFor(() =>
-      expect(String(spy.mock.calls.at(-1)?.[0])).toContain("most-borrowed?limit=20"),
-    );
+    await waitFor(() => expect(lastUrl()).toContain("most-borrowed?limit=20"));
     await screen.findByText("Title 1");
     expect(screen.getByRole("button", { name: "20" })).toHaveAttribute("aria-pressed", "true");
   });
